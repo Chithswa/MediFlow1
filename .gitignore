@@ -3,3 +3,12 @@ __pycache__/
 .env
 database/*.db
 .DS_Store
+
+# Local development and backup files
+.venv/
+app_backup*.py
+*_backup*.js
+fix_passwords.py
+
+app_before_deployment.py
+app_js_before_deployment.js

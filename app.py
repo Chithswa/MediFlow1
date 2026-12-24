@@ -294,7 +294,7 @@ class Handler(SimpleHTTPRequestHandler):
             with LOCK, connect() as c:
                 if path=='/api/register' and method=='POST':
                     name=data.get('name','').strip(); email=data.get('email','').strip().lower(); pw=data.get('password','')
-                    if not name or '@' not in email or len(pw)<8: return self.send_json({'error':'Enter a name, valid email and password of at least 8 characters'},400)
+                    if not name or '@' not in email or len(pw)<14: return self.send_json({'error':'Enter a name, valid email and password of at least 14 characters'},400)
                     cur=c.execute("INSERT INTO users(name,email,password_hash,role,phone) VALUES(?,?,?,'patient',?)",(name,email,pw_hash(pw),data.get('phone','')))
                     c.execute('INSERT INTO patients(user_id,age,gender,address) VALUES(?,?,?,?)',(cur.lastrowid,data.get('age'),data.get('gender',''),data.get('address','')))
                     return self.send_json({'message':'Registration successful'},201)
@@ -407,7 +407,8 @@ class Handler(SimpleHTTPRequestHandler):
                     bits=path.strip('/').split('/'); resource=bits[2] if len(bits)>2 else ''; rid=int(bits[3]) if len(bits)>3 else None
                     if resource=='doctors':
                         if method=='POST':
-                            cur=c.execute('INSERT INTO users(name,email,password_hash,role,phone) VALUES(?,?,?,?,?)',(data['name'],data['email'].lower(),pw_hash(data.get('password','ChangeMe@123')),'doctor',data.get('phone','')))
+                            if len(data.get('password',''))<14: return self.send_json({'error':'Password must contain at least 14 characters'},400)
+                            cur=c.execute('INSERT INTO users(name,email,password_hash,role,phone) VALUES(?,?,?,?,?)',(data['name'],data['email'].lower(),pw_hash(data['password']),'doctor',data.get('phone','')))
                             did=c.execute('INSERT INTO doctors(user_id,department_id,specialization,experience,consultation_fee,bio) VALUES(?,?,?,?,?,?)',(cur.lastrowid,int(data['department_id']),data.get('specialization','General'),int(data.get('experience',0)),float(data.get('consultation_fee',0)),data.get('bio',''))).lastrowid
                             return self.send_json({'id':did,'message':'Doctor created'},201)
                         if method=='PUT' and rid:
@@ -431,7 +432,8 @@ class Handler(SimpleHTTPRequestHandler):
                         if method=='POST':
                             role=data.get('role','patient')
                             if role not in ('patient','doctor','admin'): return self.send_json({'error':'Invalid role'},400)
-                            cur=c.execute('INSERT INTO users(name,email,password_hash,role,phone) VALUES(?,?,?,?,?)',(data['name'],data['email'].lower(),pw_hash(data.get('password','ChangeMe@123')),role,data.get('phone','')))
+                            if len(data.get('password',''))<14: return self.send_json({'error':'Password must contain at least 14 characters'},400)
+                            cur=c.execute('INSERT INTO users(name,email,password_hash,role,phone) VALUES(?,?,?,?,?)',(data['name'],data['email'].lower(),pw_hash(data['password']),role,data.get('phone','')))
                             if role=='patient': c.execute('INSERT INTO patients(user_id) VALUES(?)',(cur.lastrowid,))
                             if role=='doctor': c.execute('INSERT INTO doctors(user_id,department_id,specialization,experience,consultation_fee) VALUES(?,?,?,?,?)',(cur.lastrowid,int(data['department_id']),data.get('specialization','General'),int(data.get('experience',0)),float(data.get('consultation_fee',0))))
                             return self.send_json({'id':cur.lastrowid,'message':'User created'},201)
