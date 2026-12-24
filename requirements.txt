@@ -1,0 +1,2 @@
+# Core backend uses only Python standard library; no pip packages required.
+# Optional chart rendering loads Chart.js from jsDelivr CDN.

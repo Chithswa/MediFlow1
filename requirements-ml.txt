@@ -1,0 +1,2 @@
+# Optional dependency for the staff-only no-show prediction demonstration.
+scikit-learn>=1.4,<2.0
