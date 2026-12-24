@@ -517,5 +517,5 @@ def waitlist_expiry_worker():
 
 if __name__=='__main__':
     init_db(); migrate_db(); seed(); threading.Thread(target=waitlist_expiry_worker,daemon=True).start()
-    print(f'MediFlow running at http://{HOST}:{PORT}'); print('Demo: admin@mediflow.test / Admin@123')
+    print(f'MediFlow running at http://{HOST}:{PORT}')
     ThreadingHTTPServer((HOST,PORT),Handler).serve_forever()
